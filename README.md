@@ -63,3 +63,7 @@ node compare.mjs ../observed.json > review.md
 ```
 
 The second command exits with status 1 if results differ. Order within an array is immaterial. Keep customer data local. Knolo citations refer to the reference notes only. They do not certify any application's output.
+
+## Optional review / Revisión opcional
+
+[Scheduling review in English or Spanish · Auditoría de reservas · US$100](SERVICES.md)
