@@ -50,3 +50,16 @@ node_modules/.bin/knolo receipt cite "$file" --pack proof/skills.v5
 A receipt verifies retrieval integrity. The separate Intl test checks the time conversions. Neither guarantees future timezone rules.
 
 Apache-2.0. Original notes, fixtures and scripts created with OpenAI Codex assistance for the [Knolo challenge](https://github.com/HiveForensics-AI/knolo-core/issues/294).
+
+## Compare a scheduling application
+
+[View the sample report](sample-report.md). The synthetic application accepts a missing hour, misses the second occurrence of a half-hour fold and shifts a weekly meeting by an hour. Each row links to the corresponding Knolo citation.
+
+After running `npm run verify`, use the local times and zones in the report as inputs to your resolver. Copy [sample-app.json](sample-app.json) outside this checkout and replace every array with the UTC candidates returned for that case. Use minute precision with a trailing Z, an empty array for impossible times and both candidates for an ambiguous time. The comparison assumes a resolver that enumerates possibilities before applying a booking policy.
+
+```sh
+node compare.mjs > sample-report.md
+node compare.mjs ../observed.json > review.md
+```
+
+The second command exits with status 1 if results differ. Order within an array is immaterial. Keep customer data local. Knolo citations refer to the reference notes only. They do not certify any application's output.
