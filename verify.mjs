@@ -1,0 +1,30 @@
+import {readFileSync,readdirSync,mkdtempSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const cli=(...args)=>JSON.parse(execFileSync('node_modules/.bin/knolo',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']}));
+const json=p=>JSON.parse(readFileSync(p,'utf8'));
+const pack='proof/skills.v5', pin=json('proof/pins.json').scopes.skills;
+assert.equal(createHash('sha256').update(readFileSync(pack)).digest('hex'),pin.sha256);
+assert.equal(cli('verify',pack).stateRoot,pin.stateRoot);
+const pending=new Set(readdirSync('notes'));
+let first;
+for(const f of readdirSync('proof').filter(f=>/^qr_.*\.json$/.test(f))){
+ const path='proof/'+f, bundle=json(path);
+ first??=bundle;
+ const tag=bundle.receipt.query;
+ assert(pending.delete(tag));
+ const result=cli('receipt','verify',path,'--pack',pack);
+ assert(result.ok && result.integrity==='record-and-replay' && result.decision==='allow');
+ assert.deepEqual(result,json(path+'.verify'));
+ assert.deepEqual(cli('receipt','cite',path,'--pack',pack),json(path+'.cite'));
+ console.log('Verified',tag,f);
+}
+assert.equal(pending.size,0);
+const changed=join(mkdtempSync(join(tmpdir(),'clockpack-')),'changed.json');
+first.receipt.query='altered';
+writeFileSync(changed,JSON.stringify(first));
+assert.throws(()=>cli('receipt','verify',changed,'--pack',pack),e=>e.status>0);
+console.log('Rejected edited query');
